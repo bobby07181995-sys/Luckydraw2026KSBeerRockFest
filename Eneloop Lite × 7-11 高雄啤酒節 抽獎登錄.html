@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Eneloop Lite × 7-11 高雄啤酒節 抽獎登錄</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100vh;font-family:'Noto Sans TC','PingFang TC','Microsoft JhengHei',system-ui,sans-serif}
+body{background:linear-gradient(160deg,#dbeafe 0%,#bfdbfe 40%,#e0f2fe 100%);min-height:100vh}
+
+.page{display:none;min-height:100vh;padding:24px 16px 40px}
+.page.visible{display:flex;flex-direction:column;align-items:center}
+
+.header{width:100%;max-width:480px;text-align:center;margin-bottom:28px;padding-top:16px}
+.logo-row{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:14px}
+.logo-pill{background:#1d4ed8;color:#fff;font-size:11px;font-weight:700;padding:5px 12px;border-radius:20px;letter-spacing:1px}
+.logo-pill.green{background:#16a34a}
+.logo-x{font-size:18px;color:#3b82f6;font-weight:300}
+.main-title{font-size:22px;font-weight:800;color:#1e3a8a;line-height:1.35;letter-spacing:-0.3px}
+.main-title span{color:#1d4ed8}
+.sub-title{font-size:13px;color:#3b82f6;margin-top:6px;font-weight:500}
+.banner-img{width:100%;max-width:480px;border-radius:14px;object-fit:cover;max-height:200px;margin-bottom:0;display:none}
+.banner-img.show{display:block}
+.activity-note{font-size:13px;color:#475569;line-height:1.7;background:rgba(255,255,255,.5);border-radius:10px;padding:12px 14px;margin-top:12px;white-space:pre-line;display:none}
+.activity-note.show{display:block}
+
+.card{background:#fff;border-radius:20px;padding:24px 20px;width:100%;max-width:480px;box-shadow:0 4px 24px rgba(59,130,246,.12),0 1px 4px rgba(30,64,175,.08)}
+
+.section-label{font-size:12px;font-weight:700;color:#1d4ed8;letter-spacing:1px;text-transform:uppercase;margin-bottom:14px;display:flex;align-items:center;gap:6px}
+.section-label::after{content:'';flex:1;height:1px;background:#dbeafe}
+.form-group{margin-bottom:14px}
+.form-group label{display:block;font-size:13px;color:#374151;font-weight:500;margin-bottom:6px}
+.form-group .required{color:#ef4444;margin-left:2px}
+input[type=text],input[type=email],input[type=tel],input[type=number]{width:100%;padding:12px 14px;background:#f8faff;border:1.5px solid #bfdbfe;border-radius:10px;color:#1e293b;font-size:15px;outline:none;transition:border .2s;font-family:inherit}
+input:focus{border-color:#3b82f6;background:#fff}
+.consent-box{background:#f0f9ff;border:1.5px solid #bae6fd;border-radius:10px;padding:14px;margin-bottom:16px}
+.consent-row{display:flex;gap:10px;align-items:flex-start}
+.consent-row input[type=checkbox]{width:18px;height:18px;accent-color:#1d4ed8;flex-shrink:0;margin-top:2px}
+.consent-row label{font-size:12px;color:#374151;line-height:1.6}
+.btn-register{width:100%;padding:15px;background:#1d4ed8;color:#fff;border:none;border-radius:12px;font-size:16px;font-weight:700;cursor:pointer;font-family:inherit;transition:all .2s;letter-spacing:.5px}
+.btn-register:hover{background:#1e40af}
+.btn-register:active{transform:scale(.98)}
+.err-msg{background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;border-radius:8px;padding:10px 14px;font-size:13px;margin-bottom:14px;display:none}
+.err-msg.show{display:block}
+
+.user-badge{background:#dbeafe;border-radius:12px;padding:14px 16px;margin-bottom:20px;display:flex;align-items:center;gap:12px}
+.avatar{width:44px;height:44px;border-radius:50%;background:#1d4ed8;color:#fff;font-size:18px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.user-badge-info h3{font-size:15px;font-weight:700;color:#1e3a8a}
+.user-badge-info p{font-size:12px;color:#3b82f6;margin-top:2px}
+
+.chances-display{display:flex;justify-content:center;gap:10px;margin:16px 0 20px}
+.chance-ball{width:40px;height:40px;border-radius:50%;border:2.5px solid #bfdbfe;background:#f8faff;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;color:#94a3b8;transition:all .3s}
+.chance-ball.filled{background:#1d4ed8;border-color:#1d4ed8;color:#fff;box-shadow:0 2px 8px rgba(29,78,216,.3)}
+.chance-ball.won{background:#22c55e;border-color:#22c55e;color:#fff}
+
+.task-item{border:1.5px solid #e2e8f0;border-radius:12px;padding:14px 16px;margin-bottom:10px;display:flex;align-items:center;gap:12px;transition:border .2s}
+.task-item.done{border-color:#86efac;background:#f0fdf4}
+.task-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.task-info{flex:1}
+.task-info h4{font-size:14px;font-weight:600;color:#1e293b}
+.task-info p{font-size:12px;color:#64748b;margin-top:2px}
+.task-badge{padding:5px 12px;border-radius:20px;font-size:12px;font-weight:700;white-space:nowrap}
+.task-badge.purple{background:#ede9fe;color:#6d28d9}
+.task-badge.amber{background:#fef3c7;color:#b45309}
+.task-badge.blue{background:#dbeafe;color:#1d4ed8}
+.task-badge.done{background:#dcfce7;color:#166534}
+
+.staff-confirm-btn{width:100%;padding:12px;background:#f8faff;border:1.5px dashed #93c5fd;border-radius:10px;color:#3b82f6;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;margin-top:8px;transition:all .2s}
+.staff-confirm-btn:hover{background:#dbeafe;border-style:solid}
+.staff-confirm-btn:disabled{opacity:.4;cursor:not-allowed}
+
+.success-card{text-align:center;padding:32px 24px}
+.success-icon{font-size:72px;margin-bottom:16px}
+.success-title{font-size:24px;font-weight:800;color:#1e3a8a;margin-bottom:8px}
+.success-msg{font-size:15px;color:#3b82f6;font-weight:600;line-height:1.6;margin-bottom:24px}
+.success-detail{background:#dbeafe;border-radius:12px;padding:16px;margin-bottom:20px;text-align:left}
+.success-detail .row{display:flex;justify-content:space-between;padding:6px 0;font-size:13px;border-bottom:1px solid #bfdbfe}
+.success-detail .row:last-child{border:none}
+.success-detail .row span{color:#64748b}
+.success-detail .row strong{color:#1e3a8a}
+.good-luck{font-size:28px;font-weight:900;color:#1d4ed8;margin:16px 0 4px;letter-spacing:1px}
+.good-luck-sub{font-size:13px;color:#64748b}
+
+.modal-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(15,23,42,.5);z-index:100;display:none;align-items:flex-end;justify-content:center}
+.modal-overlay.open{display:flex}
+.modal-sheet{background:#fff;border-radius:24px 24px 0 0;padding:28px 24px 40px;width:100%;max-width:480px}
+.modal-handle{width:40px;height:4px;background:#e2e8f0;border-radius:2px;margin:0 auto 20px}
+.modal-title{font-size:16px;font-weight:700;color:#1e293b;margin-bottom:4px;text-align:center}
+.modal-sub{font-size:13px;color:#64748b;text-align:center;margin-bottom:20px}
+.pin-input{width:100%;padding:14px;background:#f8faff;border:2px solid #bfdbfe;border-radius:12px;color:#1e293b;font-size:22px;text-align:center;letter-spacing:8px;font-family:monospace;outline:none;margin-bottom:12px}
+.pin-input:focus{border-color:#3b82f6}
+.pin-input.shake{animation:shake .4s}
+@keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.modal-actions{display:flex;gap:10px}
+.btn-cancel{flex:1;padding:13px;background:#f1f5f9;border:none;border-radius:10px;font-size:15px;color:#64748b;cursor:pointer;font-family:inherit}
+.btn-confirm{flex:2;padding:13px;background:#1d4ed8;border:none;border-radius:10px;font-size:15px;font-weight:700;color:#fff;cursor:pointer;font-family:inherit}
+.pin-err{color:#ef4444;font-size:13px;text-align:center;margin-bottom:10px;display:none}
+
+.footer{margin-top:24px;font-size:11px;color:#93c5fd;text-align:center}
+</style>
+</head>
+<body>
+
+<!-- PAGE 1: REGISTRATION -->
+<div id="page-register" class="page visible">
+  <div class="header">
+    <div class="logo-row">
+      <span class="logo-pill">ENELOOP LITE</span>
+      <span class="logo-x">×</span>
+      <span class="logo-pill green">7-ELEVEN</span>
+    </div>
+    <img id="header-banner" class="banner-img" src="" alt="Banner">
+    <h1 class="main-title" id="main-title">高雄啤酒節<br><span>抽獎登錄</span></h1>
+    <p class="sub-title" id="sub-title">填寫資料 → 完成任務 → 現場抽好禮</p>
+    <div class="activity-note" id="activity-note"></div>
+  </div>
+
+  <div class="card">
+    <div class="section-label">填寫個人資料</div>
+    <div id="reg-err" class="err-msg"></div>
+    <div class="form-group"><label>姓名<span class="required">*</span></label><input type="text" id="r-name" placeholder="請輸入真實姓名" autocomplete="name"></div>
+    <div class="form-group"><label>電子信箱<span class="required">*</span></label><input type="email" id="r-email" placeholder="example@gmail.com" autocomplete="email"></div>
+    <div class="form-group"><label>手機號碼<span class="required">*</span></label><input type="tel" id="r-phone" placeholder="09xxxxxxxx" autocomplete="tel"></div>
+    <div class="form-group"><label>年齡<span class="required">*</span></label><input type="number" id="r-age" placeholder="請輸入年齡" min="18" max="100"></div>
+    <div class="consent-box">
+      <div class="consent-row">
+        <input type="checkbox" id="r-consent">
+        <label for="r-consent">本人同意依據個人資料保護法，提供上述個人資料供本活動使用。資料僅供本次 Eneloop Lite × 7-11 高雄啤酒節抽獎活動及中獎通知使用，活動結束後將予以刪除。</label>
+      </div>
+    </div>
+    <button class="btn-register" onclick="submitRegistration()">確認登錄，前往任務 →</button>
+  </div>
+  <div class="footer">Powered by Eneloop Lite × 7-ELEVEN 高雄啤酒節</div>
+</div>
+
+<!-- PAGE 2: TASKS -->
+<div id="page-tasks" class="page">
+  <div class="header">
+    <div class="logo-row">
+      <span class="logo-pill">ENELOOP LITE</span>
+      <span class="logo-x">×</span>
+      <span class="logo-pill green">7-ELEVEN</span>
+    </div>
+    <h1 class="main-title">完成任務<br><span>增加抽獎機會</span></h1>
+  </div>
+  <div class="card">
+    <div id="user-badge" class="user-badge">
+      <div class="avatar" id="avatar-letter">A</div>
+      <div class="user-badge-info">
+        <h3 id="badge-name">姓名</h3>
+        <p id="badge-email">email</p>
+      </div>
+    </div>
+    <div class="section-label">目前抽獎次數</div>
+    <div class="chances-display" id="chances-display"></div>
+    <div class="section-label">任務清單</div>
+
+    <div class="task-item" id="task-item-A">
+      <div class="task-icon" style="background:#ede9fe">📸</div>
+      <div class="task-info">
+        <h4 id="task-A-title">任務 A：拍照打卡</h4>
+        <p id="task-A-desc">在現場指定地點拍照打卡</p>
+      </div>
+      <span class="task-badge purple" id="badge-A">+1 次</span>
+    </div>
+    <button class="staff-confirm-btn" id="btn-A" onclick="openPwd('A',1)">請工作人員確認完成 ›</button>
+
+    <div class="task-item" id="task-item-B" style="margin-top:14px">
+      <div class="task-icon" style="background:#fef3c7">🔋</div>
+      <div class="task-info">
+        <h4 id="task-B-title">任務 B：購入充電池/充電器</h4>
+        <p id="task-B-desc">於現場購買 Eneloop 指定商品</p>
+      </div>
+      <span class="task-badge amber" id="badge-B">+2 次</span>
+    </div>
+    <button class="staff-confirm-btn" id="btn-B" onclick="openPwd('B',2)">請工作人員確認完成 ›</button>
+
+    <div class="task-item" id="task-item-C" style="margin-top:14px">
+      <div class="task-icon" style="background:#dbeafe">🎮</div>
+      <div class="task-info">
+        <h4 id="task-C-title">任務 C：完成互動遊戲</h4>
+        <p id="task-C-desc">完成現場指定互動遊戲</p>
+      </div>
+      <span class="task-badge blue" id="badge-C">+1 次</span>
+    </div>
+    <button class="staff-confirm-btn" id="btn-C" onclick="openPwd('C',1)">請工作人員確認完成 ›</button>
+
+    <div style="margin-top:24px;padding-top:16px;border-top:1px solid #e2e8f0;text-align:center">
+      <button style="background:none;border:none;color:#94a3b8;font-size:13px;cursor:pointer;font-family:inherit" onclick="goToSuccess()">已完成，查看登錄結果 →</button>
+    </div>
+  </div>
+  <div class="footer">Powered by Eneloop Lite × 7-ELEVEN 高雄啤酒節</div>
+</div>
+
+<!-- PAGE 3: SUCCESS -->
+<div id="page-success" class="page">
+  <div class="header">
+    <div class="logo-row">
+      <span class="logo-pill">ENELOOP LITE</span>
+      <span class="logo-x">×</span>
+      <span class="logo-pill green">7-ELEVEN</span>
+    </div>
+  </div>
+  <div class="card">
+    <div class="success-card">
+      <div class="success-icon">🎉</div>
+      <div class="success-title">登記完成！</div>
+      <div class="success-msg" id="success-msg">已完成登記，祝你有電好運中大獎！</div>
+      <div class="success-detail" id="success-detail"></div>
+      <div class="good-luck">⚡ 好運滿格 ⚡</div>
+      <div class="good-luck-sub">現場抽獎時段請留意廣播，抽中即現場領獎</div>
+    </div>
+  </div>
+  <div style="margin-top:16px;width:100%;max-width:480px">
+    <button style="width:100%;padding:13px;background:rgba(255,255,255,.6);border:1.5px solid #93c5fd;border-radius:12px;color:#1d4ed8;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit" onclick="addAnotherTask()">← 回到任務頁面</button>
+  </div>
+  <div class="footer">Powered by Eneloop Lite × 7-ELEVEN 高雄啤酒節</div>
+</div>
+
+<!-- PASSWORD MODAL -->
+<div class="modal-overlay" id="pwd-modal">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title">工作人員確認</div>
+    <div class="modal-sub" id="pwd-task-desc">請輸入工作人員確認密碼</div>
+    <input type="password" class="pin-input" id="pin-input" placeholder="••••" maxlength="8" inputmode="numeric">
+    <div class="pin-err" id="pin-err">密碼錯誤，請重試</div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closePwd()">取消</button>
+      <button class="btn-confirm" onclick="confirmPwd()">確認發放</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = 'eneloop_lottery_data';
+const PAGE_SETTINGS_KEY = 'eneloop_page_settings';
+
+function loadDB(){
+  try{ return JSON.parse(localStorage.getItem(STORAGE_KEY))||{users:[],prizes:[],winners:[],staffPwd:'1234',segments:[],nextId:100}; }
+  catch{ return {users:[],prizes:[],winners:[],staffPwd:'1234',segments:[],nextId:100}; }
+}
+function loadPS(){
+  try{ return JSON.parse(localStorage.getItem(PAGE_SETTINGS_KEY))||defaultPS(); }
+  catch{ return defaultPS(); }
+}
+function defaultPS(){
+  return {
+    title:'Eneloop Lite × 7-11高雄啤酒節 抽獎登錄',
+    sub:'填寫資料 → 完成任務 → 現場抽好禮',
+    note:'', successMsg:'已完成登記，祝你有電好運中大獎！',
+    bannerDataUrl:'',
+    taskA:'拍照打卡', taskADesc:'在現場指定地點拍照打卡',
+    taskB:'購入充電池/充電器', taskBDesc:'於現場購買 Eneloop 指定商品',
+    taskC:'完成互動遊戲', taskCDesc:'完成現場指定互動遊戲'
+  };
+}
+function saveDB(d){ localStorage.setItem(STORAGE_KEY, JSON.stringify(d)); }
+
+let db = loadDB();
+let ps = loadPS();
+let currentUser = null;
+let pendingTask = null;
+
+// Apply page settings on load
+function applyPageSettings(){
+  ps = loadPS();
+  const t = document.getElementById('main-title');
+  // Split title at last space before 抽獎 or similar for line break feel
+  t.innerHTML = ps.title.replace(/\s×\s/g,' <span style="color:#1d4ed8">×</span> ');
+  document.getElementById('sub-title').textContent = ps.sub;
+  const noteEl = document.getElementById('activity-note');
+  if(ps.note){ noteEl.textContent=ps.note; noteEl.classList.add('show'); }
+  else { noteEl.classList.remove('show'); }
+  const banner = document.getElementById('header-banner');
+  if(ps.bannerDataUrl){ banner.src=ps.bannerDataUrl; banner.classList.add('show'); }
+  else { banner.classList.remove('show'); }
+  // tasks
+  document.getElementById('task-A-title').textContent='任務 A：'+ps.taskA;
+  document.getElementById('task-A-desc').textContent=ps.taskADesc;
+  document.getElementById('task-B-title').textContent='任務 B：'+ps.taskB;
+  document.getElementById('task-B-desc').textContent=ps.taskBDesc;
+  document.getElementById('task-C-title').textContent='任務 C：'+ps.taskC;
+  document.getElementById('task-C-desc').textContent=ps.taskCDesc;
+  document.getElementById('success-msg').textContent=ps.successMsg;
+}
+applyPageSettings();
+
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('visible'));
+  document.getElementById('page-'+id).classList.add('visible');
+  window.scrollTo(0,0);
+}
+
+function showErr(id,msg){
+  const el=document.getElementById(id);
+  el.textContent=msg; el.classList.add('show');
+  setTimeout(()=>el.classList.remove('show'),3500);
+}
+
+function submitRegistration(){
+  const name=document.getElementById('r-name').value.trim();
+  const email=document.getElementById('r-email').value.trim();
+  const phone=document.getElementById('r-phone').value.trim();
+  const age=document.getElementById('r-age').value.trim();
+  const consent=document.getElementById('r-consent').checked;
+  if(!name||!email||!phone||!age) return showErr('reg-err','請填寫所有必填欄位');
+  if(!consent) return showErr('reg-err','請同意個人資料使用條款');
+  if(!/^09\d{8}$/.test(phone)) return showErr('reg-err','請輸入有效的手機號碼（09xxxxxxxx）');
+  if(parseInt(age)<18) return showErr('reg-err','本活動限 18 歲以上參加');
+  db = loadDB();
+  let user = db.users.find(u=>u.email===email||u.phone===phone);
+  if(!user){
+    if(!db.nextId) db.nextId=100;
+    user={id:db.nextId++,name,email,phone,age:parseInt(age),taskA:false,taskB:false,taskC:false,chances:0,won:false,wonPrize:'',registeredAt:new Date().toLocaleString('zh-TW')};
+    db.users.push(user);
+    saveDB(db);
+  }
+  currentUser=user;
+  showTaskPage();
+}
+
+function showTaskPage(){
+  const u=currentUser;
+  document.getElementById('avatar-letter').textContent=u.name.charAt(0);
+  document.getElementById('badge-name').textContent=u.name;
+  document.getElementById('badge-email').textContent=u.email;
+  updateTaskUI();
+  showPage('tasks');
+}
+
+function updateTaskUI(){
+  const u=currentUser;
+  const cd=document.getElementById('chances-display');
+  cd.innerHTML='';
+  for(let i=1;i<=4;i++){
+    const b=document.createElement('div');
+    b.className='chance-ball'+(u.won&&i<=u.chances?' won':(i<=u.chances?' filled':''));
+    b.textContent=i;
+    cd.appendChild(b);
+  }
+  ['A','B','C'].forEach(t=>{
+    const done=u['task'+t];
+    const item=document.getElementById('task-item-'+t);
+    const btn=document.getElementById('btn-'+t);
+    const badge=document.getElementById('badge-'+t);
+    if(done){
+      item.classList.add('done');
+      btn.disabled=true; btn.textContent='✓ 已完成';
+      badge.className='task-badge done'; badge.textContent='已獲得';
+    }
+  });
+}
+
+function goToSuccess(){ showSuccessPage(); }
+
+function showSuccessPage(){
+  const u=currentUser;
+  const tasks=[(u.taskA?'A '+ps.taskA:null),(u.taskB?'B '+ps.taskB:null),(u.taskC?'C '+ps.taskC:null)].filter(Boolean);
+  document.getElementById('success-detail').innerHTML=`
+    <div class="row"><span>姓名</span><strong>${u.name}</strong></div>
+    <div class="row"><span>抽獎次數</span><strong style="color:#1d4ed8;font-size:18px">${u.chances} 次</strong></div>
+    <div class="row"><span>已完成任務</span><strong>${tasks.length?tasks.join('、'):'（尚未完成任務）'}</strong></div>
+    <div class="row"><span>登錄時間</span><strong>${u.registeredAt}</strong></div>
+  `;
+  showPage('success');
+}
+
+function addAnotherTask(){ showPage('tasks'); }
+
+function openPwd(task,chances){
+  pendingTask={task,chances};
+  document.getElementById('pwd-task-desc').textContent='任務 '+task+' — 請工作人員輸入確認密碼（發放 +'+chances+' 次機會）';
+  document.getElementById('pin-input').value='';
+  document.getElementById('pin-err').style.display='none';
+  document.getElementById('pwd-modal').classList.add('open');
+  setTimeout(()=>document.getElementById('pin-input').focus(),200);
+}
+function closePwd(){ document.getElementById('pwd-modal').classList.remove('open'); }
+function confirmPwd(){
+  db=loadDB();
+  const input=document.getElementById('pin-input').value;
+  if(input!==db.staffPwd){
+    const pin=document.getElementById('pin-input');
+    pin.classList.add('shake'); setTimeout(()=>pin.classList.remove('shake'),400);
+    document.getElementById('pin-err').style.display='block';
+    return;
+  }
+  closePwd();
+  const u=db.users.find(x=>x.id===currentUser.id);
+  if(!u||u['task'+pendingTask.task]) return;
+  u['task'+pendingTask.task]=true;
+  u.chances=Math.min(4,u.chances+pendingTask.chances);
+  saveDB(db);
+  currentUser=u;
+  updateTaskUI();
+}
+document.getElementById('pin-input').addEventListener('keydown',e=>{ if(e.key==='Enter') confirmPwd(); });
+</script>
+</body>
+</html>
